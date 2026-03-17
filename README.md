@@ -87,6 +87,80 @@ docker-compose up
 
 ---
 
+## 📁 Project Structure
+
+```
+bookworm/
+├── bookworm.py                  # CLI entry point (Click)
+├── pyproject.toml               # Poetry: deps, scripts, tool config
+├── README.md
+├── CONTRIBUTING.md              # Git workflow & contribution guide
+├── .pre-commit-config.yaml      # Black + Ruff hooks
+├── .gitignore
+│
+├── src/bookworm/                # All importable Python code
+│   ├── __init__.py
+│   ├── fetcher.py               # Gutenberg API client
+│   ├── cache.py                 # joblib caching decorator
+│   ├── preprocessor.py          # Tokenization, stopwords, text cleaning
+│   ├── card.py                  # --card aggregator
+│   └── nlp/
+│       ├── __init__.py
+│       ├── lexdiv.py            # --lexdiv
+│       ├── topics.py            # --topics
+│       ├── entities.py          # --entities
+│       ├── summarizer.py        # --summarize
+│       └── similarity.py        # --similar
+│
+├── data/
+│   ├── books/                   # Raw .txt files from Gutenberg
+│   ├── cache/                   # joblib cached results (.gitignored)
+│   └── covers/                  # Book cover images — bonus (.gitignored)
+│
+├── tests/
+│   ├── conftest.py              # Shared pytest fixtures
+│   ├── test_lexdiv.py
+│   ├── test_topics.py
+│   ├── test_entities.py
+│   ├── test_summarizer.py
+│   ├── test_similarity.py
+│   └── test_card.py
+│
+├── diagrams/                    # REQUIRED: one pipeline diagram per NLP task
+│   ├── lexdiv_pipeline.png
+│   ├── topics_pipeline.png
+│   ├── entities_pipeline.png
+│   ├── summarizer_pipeline.png
+│   └── similarity_pipeline.png
+│
+├── api/                         # Bonus: FastAPI wrapper
+│   ├── main.py
+│   └── routers/
+│       ├── books.py
+│       └── analysis.py
+│
+├── frontend/                    # Bonus: React + Vite + Tailwind
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── main.jsx
+│   ├── public/
+│   ├── package.json
+│   ├── vite.config.js
+│   └── tailwind.config.js
+│
+├── docker/
+│   ├── Dockerfile               # API container
+│   ├── Dockerfile.frontend      # Frontend container
+│   └── docker-compose.yml       # Local dev orchestration
+│
+└── .github/
+    └── workflows/
+        └── ci.yml               # GitHub Actions: lint + test + deploy
+```
+
+---
+
 ## Supported Books
 
 | ID | Title | Category |
