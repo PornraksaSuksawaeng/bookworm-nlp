@@ -1,3 +1,0 @@
-# --lexdiv
-
-# POSITION 3
