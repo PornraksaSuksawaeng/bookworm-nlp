@@ -1,8 +1,8 @@
 # Bookworm
 
-> `< NESTED LITERARY PUZZLES />` - A lightweight NLP engine that turns books into structured **book cards**.
+> `< NESTED LITERARY PUZZLES />` — A lightweight NLP engine that turns books into structured **book cards**.
 
-Built for [Through the Looking-Glass](https://gutenberg.org/), a startup helping publishers and editors quickly make sense of large book catalogs - without leading reading them entirely.
+Built for [Through the Looking-Glass](https://gutenberg.org/), a startup helping publishers and editors quickly make sense of large book catalogs — without reading them entirely.
 
 ---
 
@@ -28,7 +28,7 @@ python bookworm.py --card 11
 ### Requirements
 
 - Python 3.11+
-- [Poetry](https://python-poetry.org/docs/#installing-with-pipx)
+- [Poetry](https://python-poetry.org/docs/#installation)
 
 ### Installation
 
@@ -36,16 +36,28 @@ python bookworm.py --card 11
 git clone git@github.com:EpitechBachelorPromo2028/B-AIA-200-MPL-2-1-aliceinwonderland-1.git bookworm
 cd bookworm
 
+# Install Poetry if not already installed
+curl -sSL https://install.python-poetry.org | python3 -
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+
 # Install dependencies
 poetry install
 
+# Activate the virtual environment
+poetry env activate
+source <output of above>
+
 # Download spaCy model (required for NER)
 poetry run python -m spacy download en_core_web_sm
+
+# Install pre-commit hooks
+poetry run pre-commit install
 ```
 
 ### Usage
 
-```bash 
+```bash
 # Lexical diversity
 python bookworm.py --lexdiv 11
 
@@ -62,9 +74,10 @@ python bookworm.py --summarize 11
 python bookworm.py --similar 11
 
 # Full book card (aggregates all of the above)
+python bookworm.py --card 11
 ```
 
-Replace `11` with any supported book ID (see [Supported Books](#-supported-books))
+Replace `11` with any supported book ID (see [Supported Books](#supported-books)).
 
 ### With Docker
 
@@ -73,6 +86,8 @@ docker-compose up
 # API available at http://localhost:8000
 # Frontend available at http://localhost:5173
 ```
+
+---
 
 ## CLI Reference
 
@@ -87,7 +102,7 @@ docker-compose up
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 bookworm/
@@ -139,15 +154,7 @@ bookworm/
 │       ├── books.py
 │       └── analysis.py
 │
-├── frontend/                    # Bonus: React + Vite + Tailwind
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── main.jsx
-│   ├── public/
-│   ├── package.json
-│   ├── vite.config.js
-│   └── tailwind.config.js
+├── frontend/                    # Bonus: tech stack TBD
 │
 ├── docker/
 │   ├── Dockerfile               # API container
@@ -202,22 +209,22 @@ poetry run pytest tests/test_lexdiv.py -v
 poetry run pytest tests/ --cov=src/bookworm --cov-report=term-missing
 ```
 
-## Code quality
+---
 
-We use **Black** for formatting and **Ruff** for linting. Both run automatically via pre-commit hooks.
+## Code Quality
 
 ```bash
-# Format all files
+# Format
 poetry run black .
 
-# Link and auto-fix
+# Lint and auto-fix
 poetry run ruff check . --fix
 
-# Run both manually before pushing
+# Run both before pushing
 poetry run black . && poetry run ruff check .
 ```
 
-Pre-commit hooks are set up to run these automatically on every `git commit`. To install them:
+Pre-commit hooks run automatically on every `git commit`. Install them once with:
 
 ```bash
 poetry run pre-commit install
@@ -225,7 +232,7 @@ poetry run pre-commit install
 
 ---
 
-# Deployment
+## Deployment
 
 ### Local (Docker Compose)
 
@@ -237,7 +244,7 @@ docker-compose up --build
 |---|---|
 | FastAPI (API) | http://localhost:8000 |
 | Swagger docs | http://localhost:8000/docs |
-| React frontend | http://localhost:5173 |
+| Frontend | http://localhost:5173 |
 
 ### Production (AWS)
 
@@ -245,11 +252,11 @@ The `main` branch auto-deploys via GitHub Actions:
 
 1. Builds and pushes Docker image to **Amazon ECR**
 2. Updates the **ECS Fargate** service with the new image
-3. Frontend is deployed to **S3 + CloudFront**
+3. Frontend deployed to **S3 + CloudFront**
 
 ### Alternative (Railway / Render)
 
-For a faster demo deployment, connect the repo to [Railway](https://railway.app) or [Render](https://render.com). Both support Docker and auto-deploy on `git push`.
+Connect the repo to [Railway](https://railway.app) or [Render](https://render.com) for a fast demo deployment — both support Docker and auto-deploy on `git push`.
 
 ---
 
@@ -257,11 +264,11 @@ For a faster demo deployment, connect the repo to [Railway](https://railway.app)
 
 | Name | Role |
 |---|---|
-| **You** | Data layer · NER · Book card · Docker |
-| **Léo** | Lexical diversity · Summarization · API |
-| **Mathis** | Topic modeling · Similarity · Frontend |
+| **Pornraksa** | Data layer · NER · Book card · Docker |
+| **Léo** | Lexical diversity · Summarization · API · Frontend |
+| **Mathis** | Data layer · Topic modeling · Similarity |
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full Git workflow, branch strategy, commit conventions, and PR rules.
+→ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full Git workflow, branch strategy, commit conventions, and PR rules.
 
 ---
 
@@ -271,4 +278,4 @@ This project was built as part of the **Alice in Wonderland** module at [Epitech
 
 ---
 
-*March 2025 - EPITECH*
+*March 2025 · Epitech · `< NESTED LITERARY PUZZLES />`*
