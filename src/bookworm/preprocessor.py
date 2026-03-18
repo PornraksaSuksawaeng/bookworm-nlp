@@ -1,5 +1,6 @@
 import requests
 import re
+from nltk.tokenize import word_tokenize
 
 book = requests.get("https://www.gutenberg.org/cache/epub/15/pg15.txt").text
 
@@ -14,6 +15,6 @@ def strip_gutemberg(text):
     return text.strip()
 
 def tokenize(text):
-    pass
+    return word_tokenize(text)
 
-print(strip_gutemberg(book))
+print(tokenize(book))
