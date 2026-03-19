@@ -10,6 +10,7 @@ lemmatizer = WordNetLemmatizer()
 book = requests.get("https://www.gutenberg.org/cache/epub/15/pg15.txt").text
 
 def strip_gutemberg(text):
+    """Remove Project Gutenberg header and footer blocks."""
     start = re.search(r"\*\*\* START OF THE PROJECT GUTENBERG EBOOK.*?\*\*\*", text)
     if start:
         text = text[start.end():]
@@ -20,20 +21,24 @@ def strip_gutemberg(text):
     return text.strip()
 
 def tokenize(text):
+    """Split the text into raw tokens."""
     return word_tokenize(text)
 
 def normalize(tokens):
+    """Lowercase tokens and remove punctuation and digits."""
     return [token.lower() for token in tokens if token.isalpha()]
 
 def clean_tokens(tokens):
+    """Remove stopwords and lemmatize tokens."""
     return [lemmatizer.lemmatize(token) for token in tokens if token not in STOPWORDS]
 
 def preprocess(text):
-    """
-    Pipeline complet. Retourne un dict avec :
-    - raw_text     : texte nettoyé (pour le résumé) (ETAPE 1)
-    - tokens       : tokens normalisés (pour lexdiv) (ETAPE 2)
-    - clean_tokens : tokens sans stopwords, lemmatisés (pour topics, similarity) (ETAPE 3)
+    """Full preprocessing pipeline.
+
+    Returns a dict with:
+    - raw_text     : cleaned text (for summarization) (STEP 1)
+    - tokens       : normalized tokens (for lexical diversity) (STEP 2)
+    - clean_tokens : stopword-removed, lemmatized tokens (for topics/similarity) (STEP 3)
     """
 
     clean_text = strip_gutemberg(text)
