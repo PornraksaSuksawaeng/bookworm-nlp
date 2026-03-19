@@ -9,7 +9,7 @@ lemmatizer = WordNetLemmatizer()
 
 book = requests.get("https://www.gutenberg.org/cache/epub/15/pg15.txt").text
 
-def strip_gutemberg(text):
+def strip_gutemberg(text:str) -> str:
     """Remove Project Gutenberg header and footer blocks."""
     start = re.search(r"\*\*\* START OF THE PROJECT GUTENBERG EBOOK.*?\*\*\*", text)
     if start:
@@ -20,19 +20,19 @@ def strip_gutemberg(text):
         text = text[:end.start()]
     return text.strip()
 
-def tokenize(text):
+def tokenize(text:str) -> list:
     """Split the text into raw tokens."""
     return word_tokenize(text)
 
-def normalize(tokens):
+def normalize(tokens:list) -> list:
     """Lowercase tokens and remove punctuation and digits."""
     return [token.lower() for token in tokens if token.isalpha()]
 
-def clean_tokens(tokens):
+def clean_tokens(tokens:list) -> list:
     """Remove stopwords and lemmatize tokens."""
     return [lemmatizer.lemmatize(token) for token in tokens if token not in STOPWORDS]
 
-def preprocess(text):
+def preprocess(text:str) -> dict:
     """Full preprocessing pipeline.
 
     Returns a dict with:
