@@ -4,9 +4,14 @@ from src.bookworm.fetcher import fetch_book_text
 
 from src.bookworm.preprocessor import get_clean_tokens
 
-def split_into_sections(id: int, chunk_size: int = 1000) -> list[list[str]]:
-    raw_text = fetch_book_text(id)
-    clean_tokens = get_clean_tokens(id)
+def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]:
+    """
+        Splits a book into sections for topic modeling.
+        Priority: Chapters detected -> else split into fixed-size token chunks.
+    """
+
+    raw_text = fetch_book_text(book_id)
+    clean_tokens = get_clean_tokens(book_id)
 
     chapters = re.split(r'\n\s*CHAPTER\s+[IVXLC\d]+', raw_text, flags=re.IGNORECASE)
     chapters = [c.strip() for c in chapters if len(c.strip()) >= 200]
@@ -31,4 +36,4 @@ def split_into_sections(id: int, chunk_size: int = 1000) -> list[list[str]]:
 
 
 if __name__ == "__main__":
-    split_into_sections(12)
+    print(split_into_sections(12))
