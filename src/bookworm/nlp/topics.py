@@ -83,10 +83,32 @@ def compute_topics_lda(sections):
 
     return topics
 
+def compute_topics(book_id: int):
+    """Main function to compute topics for a given book ID."""
+    sections = split_into_sections(book_id)
+    lsa_topics = compute_topics_lsa(sections)
+
+    return lsa_topics
+
+def compare_topics(book_id: int):
+    """Compares LSA and LDA topics for a given book ID. (BONUS)"""
+    sections = split_into_sections(book_id)
+    lsa_topics = compute_topics_lsa(sections)
+    lda_topics = compute_topics_lda(sections)
+
+    print("LSA Topics:")
+    for topic_num, words in lsa_topics.items():
+        print(f"Topic {topic_num}: {', '.join(words)}")
+
+    print("\nLDA Topics:")
+    for topic_num, words in lda_topics.items():
+        print(f"Topic {topic_num}: {', '.join(words)}")
 
 if __name__ == "__main__":
     # print(split_into_sections(12))
-    print("LSA Topics:")
-    print(compute_topics_lsa(split_into_sections(11)))
-    print("LDA Topics:")
-    print(compute_topics_lda(split_into_sections(11)))
+    # print("LSA Topics:")
+    # print(compute_topics_lsa(split_into_sections(11)))
+    # print("LDA Topics:")
+    # print(compute_topics_lda(split_into_sections(11)))
+    topics = compare_topics(11)
+    print(topics)
