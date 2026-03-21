@@ -35,7 +35,7 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
     print(f"Split into {len(chunks)} sections based on token chunks.")
     return chunks
 
-def compute_topics_lsa(sections):
+def compute_topics_lsa(sections: list[list[str]]) -> dict[int, list[str]]:
     """Computes topics using LSA (Truncated SVD)"""
     vectorizer = TfidfVectorizer(
         max_features=2000,
@@ -59,7 +59,7 @@ def compute_topics_lsa(sections):
 
     return topics
 
-def compute_topics_lda(sections):
+def compute_topics_lda(sections: list[list[str]]) -> dict[int, list[str]]:
     """Computes topics using LDA (Latent Dirichlet Allocation)"""
     vectorizer = CountVectorizer(
         max_features=2000,
@@ -83,7 +83,7 @@ def compute_topics_lda(sections):
 
     return topics
 
-def compute_topics(book_id: int):
+def compute_topics(book_id: int) -> dict[int, list[str]]:
     """Main function to compute topics for a given book ID."""
     sections = split_into_sections(book_id)
     lsa_topics = compute_topics_lsa(sections)
