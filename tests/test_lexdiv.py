@@ -1,4 +1,4 @@
-# "poetry run pytest tests/ -v" to run these tests
+# "poetry run pytest tests/test_lexdiv.py -v" to run these tests
 
 import pytest
 from src.bookworm.nlp.lexdiv import lex_div
