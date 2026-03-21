@@ -1,6 +1,7 @@
 import re
 from src.bookworm.fetcher import fetch_book_text
-
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+from sklearn.decomposition import TruncatedSVD, LatentDirichletAllocation
 
 from src.bookworm.preprocessor import get_clean_tokens
 
@@ -34,6 +35,56 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
     print(f"Split into {len(chunks)} sections based on token chunks.")
     return chunks
 
+def compute_topics_lsa(sections):
+    vectorizer = TfidfVectorizer(
+        max_features=2000,
+        min_df=2,
+        max_df=0.95,
+    )
+
+    sections_text = [" ".join(section) for section in sections]
+
+    X = vectorizer.fit_transform(sections_text)
+
+    svd = TruncatedSVD(n_components=len(sections), random_state=42)
+    svd.fit(X)
+
+    terms = vectorizer.get_feature_names_out()
+
+    topics = {}
+    for i, comp in enumerate(svd.components_):
+        words = [terms[j] for j in comp.argsort()[-10:][::-1]]
+        topics[i + 1] = words
+
+    return topics
+
+def compute_topics_lda(sections):
+    vectorizer = CountVectorizer(
+        max_features=2000,
+        min_df=2,
+        max_df=0.95,
+    )
+
+    sections_text = [" ".join(section) for section in sections]
+
+    X = vectorizer.fit_transform(sections_text)
+
+    lda = LatentDirichletAllocation(n_components=len(sections), random_state=42, max_iter=15)
+    lda.fit(X)
+
+    terms = vectorizer.get_feature_names_out()
+
+    topics = {}
+    for i, comp in enumerate(lda.components_):
+        words = [terms[j] for j in comp.argsort()[-10:][::-1]]
+        topics[i + 1] = words
+
+    return topics
+
 
 if __name__ == "__main__":
-    print(split_into_sections(12))
+    # print(split_into_sections(12))
+    print("LSA Topics:")
+    print(compute_topics_lsa(split_into_sections(11)))
+    print("LDA Topics:")
+    print(compute_topics_lda(split_into_sections(11)))
