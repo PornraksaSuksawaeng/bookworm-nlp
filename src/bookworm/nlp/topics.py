@@ -36,6 +36,7 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
     return chunks
 
 def compute_topics_lsa(sections):
+    """Computes topics using LSA (Truncated SVD)"""
     vectorizer = TfidfVectorizer(
         max_features=2000,
         min_df=2,
@@ -59,6 +60,7 @@ def compute_topics_lsa(sections):
     return topics
 
 def compute_topics_lda(sections):
+    """Computes topics using LDA (Latent Dirichlet Allocation)"""
     vectorizer = CountVectorizer(
         max_features=2000,
         min_df=2,
