@@ -9,10 +9,11 @@ from src.bookworm.preprocessor import get_clean_tokens
 
 logger = logging.getLogger(__name__)
 
+
 def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]:
     """
-        Splits a book into sections for topic modeling.
-        Priority: Chapters detected -> else split into fixed-size token chunks.
+    Splits a book into sections for topic modeling.
+    Priority: Chapters detected -> else split into fixed-size token chunks.
     """
 
     logger.info(f"Topic split started for book ID {book_id}.")
@@ -22,11 +23,12 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
     logger.debug(f"Raw text length: {len(raw_text)} characters.")
     logger.debug(f"Clean tokens count: {len(clean_tokens)}.")
 
-    chapters = re.split(r'\n\s*CHAPTER\s+[IVXLC\d]+', raw_text, flags=re.IGNORECASE)
+    chapters = re.split(r"\n\s*CHAPTER\s+[IVXLC\d]+", raw_text, flags=re.IGNORECASE)
     chapters = [c.strip() for c in chapters if len(c.strip()) >= 200]
 
     if len(chapters) >= 2:
         from src.bookworm.preprocessor import preprocess
+
         sections = []
         for chap in chapters:
             processed = preprocess(chap)
@@ -34,10 +36,10 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
                 sections.append(processed)
         logger.info(f"Split into {len(sections)} sections based on chapters.")
         return sections
-    
+
     chunks = []
     for i in range(0, len(clean_tokens), chunk_size):
-        chunk = clean_tokens[i:i + chunk_size]
+        chunk = clean_tokens[i : i + chunk_size]
         if len(chunk) >= 100:
             chunks.append(chunk)
     logger.info(f"Split into {len(chunks)} sections based on token chunks.")
@@ -46,6 +48,7 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
         logger.warning(f"No valid sections found for book ID {book_id}.")
 
     return chunks
+
 
 def compute_topics_lsa(sections: list[list[str]]) -> dict[int, list[str]]:
     """Computes topics using LSA (Truncated SVD)"""
@@ -74,6 +77,7 @@ def compute_topics_lsa(sections: list[list[str]]) -> dict[int, list[str]]:
 
     return topics
 
+
 def compute_topics_lda(sections: list[list[str]]) -> dict[int, list[str]]:
     """Computes topics using LDA (Latent Dirichlet Allocation)"""
 
@@ -89,7 +93,9 @@ def compute_topics_lda(sections: list[list[str]]) -> dict[int, list[str]]:
 
     X = vectorizer.fit_transform(sections_text)
 
-    lda = LatentDirichletAllocation(n_components=len(sections), random_state=42, max_iter=15)
+    lda = LatentDirichletAllocation(
+        n_components=len(sections), random_state=42, max_iter=15
+    )
     lda.fit(X)
 
     terms = vectorizer.get_feature_names_out()
@@ -101,6 +107,7 @@ def compute_topics_lda(sections: list[list[str]]) -> dict[int, list[str]]:
 
     return topics
 
+
 @cache_result(cache_key="topics")
 def compute_topics(book_id: int) -> dict[int, list[str]]:
     """Main function to compute topics for a given book ID."""
@@ -108,6 +115,7 @@ def compute_topics(book_id: int) -> dict[int, list[str]]:
     lsa_topics = compute_topics_lsa(sections)
 
     return lsa_topics
+
 
 def compare_topics(book_id: int):
     """Compares LSA and LDA topics for a given book ID. (BONUS)"""
@@ -123,11 +131,12 @@ def compare_topics(book_id: int):
     for topic_num, words in lda_topics.items():
         print(f"Topic {topic_num}: {', '.join(words)}")
 
+
 # if __name__ == "__main__":
-    # print(split_into_sections(12))
-    # print("LSA Topics:")
-    # print(compute_topics_lsa(split_into_sections(11)))
-    # print("LDA Topics:")
-    # print(compute_topics_lda(split_into_sections(11)))
-    # topics = compute_topics(11)
-    # print(topics)
+# print(split_into_sections(12))
+# print("LSA Topics:")
+# print(compute_topics_lsa(split_into_sections(11)))
+# print("LDA Topics:")
+# print(compute_topics_lda(split_into_sections(11)))
+# topics = compute_topics(11)
+# print(topics)
