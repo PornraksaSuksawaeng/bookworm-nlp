@@ -1,9 +1,12 @@
 import re
+import logging
 from src.bookworm.fetcher import fetch_book_text
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.decomposition import TruncatedSVD, LatentDirichletAllocation
 
 from src.bookworm.preprocessor import get_clean_tokens
+
+logger = logging.getLogger(__name__)
 
 def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]:
     """
@@ -11,8 +14,12 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
         Priority: Chapters detected -> else split into fixed-size token chunks.
     """
 
+    logger.info(f"Topic split started for book ID {book_id}.")
+
     raw_text = fetch_book_text(book_id)
     clean_tokens = get_clean_tokens(book_id)
+    logger.debug(f"Raw text length: {len(raw_text)} characters.")
+    logger.debug(f"Clean tokens count: {len(clean_tokens)}.")
 
     chapters = re.split(r'\n\s*CHAPTER\s+[IVXLC\d]+', raw_text, flags=re.IGNORECASE)
     chapters = [c.strip() for c in chapters if len(c.strip()) >= 200]
@@ -24,7 +31,7 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
             processed = preprocess(chap)
             if processed:
                 sections.append(processed)
-        print(f"Split into {len(sections)} sections based on chapters.")
+        logger.info(f"Split into {len(sections)} sections based on chapters.")
         return sections
     
     chunks = []
@@ -32,11 +39,18 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
         chunk = clean_tokens[i:i + chunk_size]
         if len(chunk) >= 100:
             chunks.append(chunk)
-    print(f"Split into {len(chunks)} sections based on token chunks.")
+    logger.info(f"Split into {len(chunks)} sections based on token chunks.")
+
+    if not sections and not chunks:
+        logger.warning(f"No valid sections found for book ID {book_id}.")
+
     return chunks
 
 def compute_topics_lsa(sections: list[list[str]]) -> dict[int, list[str]]:
     """Computes topics using LSA (Truncated SVD)"""
+
+    logger.info(f"Computing LSA topics for {len(sections)} sections.")
+
     vectorizer = TfidfVectorizer(
         max_features=2000,
         min_df=2,
@@ -61,6 +75,9 @@ def compute_topics_lsa(sections: list[list[str]]) -> dict[int, list[str]]:
 
 def compute_topics_lda(sections: list[list[str]]) -> dict[int, list[str]]:
     """Computes topics using LDA (Latent Dirichlet Allocation)"""
+
+    logger.info(f"Computing LDA topics for {len(sections)} sections.")
+
     vectorizer = CountVectorizer(
         max_features=2000,
         min_df=2,
@@ -104,11 +121,11 @@ def compare_topics(book_id: int):
     for topic_num, words in lda_topics.items():
         print(f"Topic {topic_num}: {', '.join(words)}")
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
     # print(split_into_sections(12))
     # print("LSA Topics:")
     # print(compute_topics_lsa(split_into_sections(11)))
     # print("LDA Topics:")
     # print(compute_topics_lda(split_into_sections(11)))
-    topics = compare_topics(11)
-    print(topics)
+    # topics = compare_topics(11)
+    # print(topics)
