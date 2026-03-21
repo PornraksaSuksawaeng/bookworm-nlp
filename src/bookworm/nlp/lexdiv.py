@@ -1,8 +1,22 @@
+import logging
+
 from collections import Counter
 
+logger = logging.getLogger(__name__)
 
-def lex_div(tokens: list[str]) -> dict[str, float]:
+
+def compute_lexdiv(tokens: list[str]) -> dict[str, float]:
+    """
+    Returns  lexical diversity metrics as a dict with:
+    - tok : total number of word tokens
+    - typ : number of unique word tokens
+    - hap : number of word tokens occurring only once
+    - ttr : number of unique word tokens divided by number of word tokens
+    - mwl : mean number of characters per word token
+    - mwf : number of word tokens divided by number of unique word tokens
+    """
     if not tokens:
+        logger.error("lex_div() called with empty token list")
         raise ValueError("Token list is empty")
 
     freq = Counter(tokens)
@@ -18,6 +32,7 @@ def lex_div(tokens: list[str]) -> dict[str, float]:
     )  # mean number of characters per word token
     mwf = tok / typ  # number of word token divided by number of unique word tokens
 
+    logger.info("Lexical diversity computation complete.")
     return {
         "tok": tok,
         "typ": typ,
