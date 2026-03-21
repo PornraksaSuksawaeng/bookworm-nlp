@@ -1,5 +1,6 @@
 import re
 import logging
+from src.bookworm.cache import cache_result
 from src.bookworm.fetcher import fetch_book_text
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.decomposition import TruncatedSVD, LatentDirichletAllocation
@@ -41,7 +42,7 @@ def split_into_sections(book_id: int, chunk_size: int = 1000) -> list[list[str]]
             chunks.append(chunk)
     logger.info(f"Split into {len(chunks)} sections based on token chunks.")
 
-    if not sections and not chunks:
+    if not chunks:
         logger.warning(f"No valid sections found for book ID {book_id}.")
 
     return chunks
@@ -100,6 +101,7 @@ def compute_topics_lda(sections: list[list[str]]) -> dict[int, list[str]]:
 
     return topics
 
+@cache_result(cache_key="topics")
 def compute_topics(book_id: int) -> dict[int, list[str]]:
     """Main function to compute topics for a given book ID."""
     sections = split_into_sections(book_id)
@@ -127,5 +129,5 @@ def compare_topics(book_id: int):
     # print(compute_topics_lsa(split_into_sections(11)))
     # print("LDA Topics:")
     # print(compute_topics_lda(split_into_sections(11)))
-    # topics = compare_topics(11)
+    # topics = compute_topics(11)
     # print(topics)
