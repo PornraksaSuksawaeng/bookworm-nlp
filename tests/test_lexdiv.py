@@ -1,7 +1,7 @@
 # "poetry run pytest tests/test_lexdiv.py -v" to run these tests
 
 import pytest
-from src.bookworm.nlp.lexdiv import compute_lexdiv
+from src.bookworm.nlp.lexdiv import compute_lexdiv_from_tokens
 
 FALSE_TOKENS = [
     "alice",
@@ -69,12 +69,12 @@ FALSE_TOKENS2 = [
 
 
 def test_keys():
-    result = compute_lexdiv(FALSE_TOKENS)
+    result = compute_lexdiv_from_tokens(FALSE_TOKENS)
     assert set(result.keys()) == {"tok", "typ", "hap", "ttr", "mwl", "mwf"}
 
 
 def test_types():
-    result = compute_lexdiv(FALSE_TOKENS)
+    result = compute_lexdiv_from_tokens(FALSE_TOKENS)
     assert isinstance(result["tok"], int)
     assert isinstance(result["typ"], int)
     assert isinstance(result["hap"], int)
@@ -84,7 +84,7 @@ def test_types():
 
 
 def test_low_div():
-    result = compute_lexdiv(FALSE_TOKENS2)
+    result = compute_lexdiv_from_tokens(FALSE_TOKENS2)
     assert result["tok"] == 10
     assert result["typ"] == 1
     assert result["ttr"] == 0.1
@@ -93,11 +93,11 @@ def test_low_div():
 
 def test_empty_raises():
     with pytest.raises(ValueError):
-        compute_lexdiv([])
+        compute_lexdiv_from_tokens([])
 
 
 def test_single_token():
-    result = compute_lexdiv(["alice"])
+    result = compute_lexdiv_from_tokens(["alice"])
     assert isinstance(result, dict)
     assert result["tok"] == 1
     assert result["typ"] == 1
