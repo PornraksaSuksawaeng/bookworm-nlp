@@ -48,5 +48,4 @@ def test_empty_raises():
 
 def test_single_sentence():
     result = compute_summarize("Alice was tired of sitting by her sister on the bank.")
-    assert not isinstance(result, dict)
     assert isinstance(result, str)
