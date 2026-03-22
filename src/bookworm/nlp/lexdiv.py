@@ -1,11 +1,17 @@
 import logging
-
 from collections import Counter
+
+from src.bookworm.cache import cache_result
+from src.bookworm.preprocessor import get_clean_tokens
 
 logger = logging.getLogger(__name__)
 
 
-def compute_lexdiv(tokens: list[str]) -> dict[str, float]:
+# Public Functions ------------------------------------------------------------
+
+
+@cache_result("lexdiv")
+def compute_lexdiv(book_id: int) -> dict[str, float]:
     """
     Returns  lexical diversity metrics as a dict with:
     - tok : total number of word tokens
@@ -15,9 +21,16 @@ def compute_lexdiv(tokens: list[str]) -> dict[str, float]:
     - mwl : mean number of characters per word token
     - mwf : number of word tokens divided by number of unique word tokens
     """
+    if not book_id:
+        logger.error("lex_div() called with empty book ID")
+        raise ValueError("Book ID is empty")
+
+    logger.info(f"Computing lexical diversity for book {book_id}")
+    tokens = _fetch_tokens(book_id)
+
     if not tokens:
-        logger.error("lex_div() called with empty token list")
-        raise ValueError("Token list is empty")
+        logger.error(f"No tokens found for book {book_id}")
+        raise ValueError(f"No tokens found for book {book_id}")
 
     freq = Counter(tokens)
 
@@ -41,3 +54,11 @@ def compute_lexdiv(tokens: list[str]) -> dict[str, float]:
         "mwl": round(mwl, 4),
         "mwf": round(mwf, 4),
     }
+
+
+# Private Functions ------------------------------------------------------------
+
+
+def _fetch_tokens(book_id: int) -> list[str]:
+    """Fetches and preprocesses a book by ID, returns normalized tokens without lemmatization or stopword removal."""
+    return get_clean_tokens(book_id)
