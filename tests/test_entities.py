@@ -12,20 +12,20 @@ SAMPLE_TEXT = (
 
 # Unit test -------------------------------------------------------------------
 def test_return_correct_keys():
-    with patch("src.bookworm.fetcher.fetch_book_text", return_value=SAMPLE_TEXT):
+    with patch("src.bookworm.nlp.entities.fetch_book_text", return_value=SAMPLE_TEXT):
         result = compute_entities.__wrapped__(11)
     assert "characters" in result
     assert "locations" in result
 
 
 def test_characters_is_list():
-    with patch("src.bookworm.fetcher.fetch_book_text", return_value=SAMPLE_TEXT):
+    with patch("src.bookworm.nlp.entities.fetch_book_text", return_value=SAMPLE_TEXT):
         result = compute_entities.__wrapped__(11)
     assert isinstance(result["characters"], list)
 
 
 def test_locations_is_list():
-    with patch("src.bookworm.fetcher.fetch_book_text", return_value=SAMPLE_TEXT):
+    with patch("src.bookworm.nlp.entities.fetch_book_text", return_value=SAMPLE_TEXT):
         result = compute_entities.__wrapped__(11)
     assert isinstance(result["locations"], list)
 
