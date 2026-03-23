@@ -1,0 +1,65 @@
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+from src.bookworm.preprocessor import get_clean_tokens
+import logging
+
+logger = logging.getLogger(__name__)
+
+BOOKS = {
+    11:    "Alice's Adventures in Wonderland",
+    12:    "Through the Looking-Glass",
+    16:    "Peter Pan",
+    55:    "The Wonderful Wizard of Oz",
+    113:   "The Secret Garden",
+    120:   "Treasure Island",
+    236:   "The Jungle Book",
+    108:   "The Return of Sherlock Holmes",
+    834:   "The Memoirs of Sherlock Holmes",
+    863:   "The Mysterious Affair at Styles",
+    1661:  "The Adventures of Sherlock Holmes",
+    61262: "Poirot Investigates",
+    69087: "The Murder of Roger Ackroyd",
+    70114: "The Big Four",
+    35:    "The Time Machine",
+    36:    "The War of the Worlds",
+    84:    "Frankenstein",
+    159:   "The Island of Doctor Moreau",
+    164:   "Twenty Thousand Leagues under the Sea",
+    345:   "Dracula",
+    68283: "The Call of Cthulhu",
+}
+
+
+def build_similarity_matrix():
+    from src.bookworm.cache import _cache_exists, _load_cache, _save_cache
+
+    cache_key = "similarity_matrix"
+    sentinel_id = 0
+
+    if _cache_exists(cache_key, sentinel_id):
+        logger.info("Loading similarity matrix from cache...")
+        return _load_cache(cache_key, sentinel_id)
+    
+    logger.info("Building similarity matrix — downloading all 21 books...")
+
+    texts = []
+    book_ids = list(BOOKS.keys())
+    
+    for book_id in book_ids:
+        data = get_clean_tokens(str(book_id))
+        text = " ".join(data)
+        texts.append(text)
+
+    vectorizer = TfidfVectorizer(max_features=5000)
+    tfidf_matrix = vectorizer.fit_transform(texts)
+    similarity_matrix = cosine_similarity(tfidf_matrix)
+
+    results = {
+        "matrix": similarity_matrix,
+        "book_ids": book_ids,
+    }
+    _save_cache(cache_key, sentinel_id, results)
+    logger.info("Similarity matrix built successfully. Caching result...")
+
+build_similarity_matrix()
