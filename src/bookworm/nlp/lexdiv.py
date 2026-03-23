@@ -7,9 +7,6 @@ from src.bookworm.preprocessor import get_clean_tokens
 logger = logging.getLogger(__name__)
 
 
-# Public Functions ------------------------------------------------------------
-
-
 # NOTE: Takes a book ID, fetches and preprocesses the book to get tokens
 @cache_result("lexdiv")
 def compute_lexdiv(book_id: int) -> dict[str, float]:
@@ -27,7 +24,7 @@ def compute_lexdiv(book_id: int) -> dict[str, float]:
         raise ValueError("Book ID is empty")
 
     logger.info(f"Computing lexical diversity for book {book_id}")
-    tokens = _fetch_tokens(book_id)
+    tokens = get_clean_tokens(book_id)
 
     if not tokens:
         logger.error(f"No tokens found for book {book_id}")
@@ -75,11 +72,3 @@ def compute_lexdiv_from_tokens(tokens: list[str]) -> dict[str, float]:
         "mwl": round(mwl, 4),
         "mwf": round(mwf, 4),
     }
-
-
-# Private Functions ------------------------------------------------------------
-
-
-def _fetch_tokens(book_id: int) -> list[str]:
-    """Fetches and preprocesses a book by ID, returns normalized tokens without lemmatization or stopword removal."""
-    return get_clean_tokens(book_id)
