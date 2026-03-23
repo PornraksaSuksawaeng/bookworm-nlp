@@ -1,7 +1,7 @@
 # "poetry run pytest tests/test_summarizer.py -v" to run this test
 
 import pytest
-from src.bookworm.nlp.summarizer import compute_summarize
+from src.bookworm.nlp.summarizer import compute_summarize_from_text
 
 FALSE_TEXT = (
     "Alice was beginning to get very tired of sitting by her sister on the bank. "
@@ -20,32 +20,34 @@ FALSE_TEXT_SHORT = "Alice was tired. She saw a rabbit. The rabbit ran away."
 
 
 def test_type():
-    result = compute_summarize(FALSE_TEXT)
+    result = compute_summarize_from_text(FALSE_TEXT)
     assert isinstance(result, str)
 
 
 def test_output_not_empty():
-    result = compute_summarize(FALSE_TEXT)
+    result = compute_summarize_from_text(FALSE_TEXT)
     assert len(result) > 0
 
 
 def test_n_sentences():
-    result = compute_summarize(FALSE_TEXT, n_sentences=2)
+    result = compute_summarize_from_text(FALSE_TEXT, n_sentences=2)
     assert isinstance(result, str)
     assert len(result) > 0
 
 
 def test_short_text():
-    result = compute_summarize(FALSE_TEXT_SHORT, n_sentences=2)
+    result = compute_summarize_from_text(FALSE_TEXT_SHORT, n_sentences=2)
     assert isinstance(result, str)
     assert len(result) > 0
 
 
 def test_empty_raises():
     with pytest.raises(ValueError):
-        compute_summarize("")
+        compute_summarize_from_text("")
 
 
 def test_single_sentence():
-    result = compute_summarize("Alice was tired of sitting by her sister on the bank.")
+    result = compute_summarize_from_text(
+        "Alice was tired of sitting by her sister on the bank."
+    )
     assert isinstance(result, str)
