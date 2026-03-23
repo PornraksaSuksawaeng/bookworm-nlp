@@ -7,3 +7,7 @@
 # GET /analysis/topics/{book_id}
 # GET /analysis/similar/{book_id}
 # GET /analysis/card/{book_id}
+
+from fastapi import APIRouter
+
+router = APIRouter()
