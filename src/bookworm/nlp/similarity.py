@@ -35,6 +35,18 @@ BOOKS = {
 
 
 def build_similarity_matrix():
+    """
+    Builds and caches a cosine similarity matrix over the 21-book corpus.
+
+    Downloads and preprocesses all corpus books if not already cached.
+    Uses TF-IDF vectorization (max 5000 features) to represent each book
+    as a vector, then computes pairwise cosine similarity.
+
+    Returns a dict with:
+        - "matrix"   : np.ndarray of shape (21, 21) — pairwise similarity scores
+        - "book_ids" : list[int] — corpus book IDs in matrix row/column order
+    """
+
     from src.bookworm.cache import _cache_exists, _load_cache, _save_cache
 
     cache_key = "similarity_matrix"
@@ -71,6 +83,23 @@ def build_similarity_matrix():
 
 @cache_result("similarity")
 def compute_similarity(book_id: int):
+    """
+    Returns the 5 most similar book titles to the given Gutenberg book ID.
+
+    Works for any valid Gutenberg ID — not limited to the 21-book corpus.
+    Results are sorted by decreasing cosine similarity.
+
+    If the book is in the corpus, its row in the precomputed matrix is used directly.
+    If the book is outside the corpus, it is vectorized on the fly using the same
+    TF-IDF vocabulary, then compared against all 21 corpus vectors.
+
+    Args:
+        book_id: A valid Project Gutenberg book ID.
+
+    Returns:
+        A list of 5 book titles sorted by decreasing similarity.
+    """
+
     logger.info(f"Computing similarity for book {book_id}...")
 
     data = build_similarity_matrix()
