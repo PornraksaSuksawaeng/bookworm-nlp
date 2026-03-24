@@ -2,6 +2,9 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from src.bookworm.preprocessor import get_clean_tokens
+from src.bookworm.cache import cache_result
+
+import numpy as np
 import logging
 
 logger = logging.getLogger(__name__)
@@ -59,7 +62,44 @@ def build_similarity_matrix():
         "matrix": similarity_matrix,
         "book_ids": book_ids,
     }
+    
     _save_cache(cache_key, sentinel_id, results)
-    logger.info("Similarity matrix built successfully. Caching result...")
+    logger.info("Similarity matrix built and cached.")
+    
+    return results
 
-build_similarity_matrix()
+
+@cache_result("similarity")
+def compute_similarity(book_id: int):
+    data = build_similarity_matrix()
+    matrix = np.array(data["matrix"])
+    book_ids = data["book_ids"]
+
+    if book_id in book_ids:
+        idx = book_ids.index(book_id)
+        scores = matrix[idx]
+
+    else:
+        logger.info(f"Book {book_id} not in corpus, vectorizing on the fly...")
+
+        texts = [" ".join(get_clean_tokens(str(bid)) for bid in book_ids)]
+        vectorizer = TfidfVectorizer(max_features=5000)
+        vectorizer.fit(texts)
+
+        query_text = " ".join(get_clean_tokens(book_id))
+        query_vector = vectorizer.transform([query_text])
+        corpus_matrix_tfidf = vectorizer.transform(texts)
+
+        scores = cosine_similarity(query_vector, corpus_matrix_tfidf)[0]
+
+    results = []
+    sorted_indices = np.argsort(scores)[::-1]
+    for i in sorted_indices:
+        if book_ids[i] != book_id:
+            results.append(BOOKS[book_ids[i]])
+        if len(results) >= 5:
+            break
+    
+    return results
+
+print(compute_similarity(35))
