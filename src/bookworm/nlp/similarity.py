@@ -71,6 +71,8 @@ def build_similarity_matrix():
 
 @cache_result("similarity")
 def compute_similarity(book_id: int):
+    logger.info(f"Computing similarity for book {book_id}...")
+
     data = build_similarity_matrix()
     matrix = np.array(data["matrix"])
     book_ids = data["book_ids"]
@@ -81,8 +83,8 @@ def compute_similarity(book_id: int):
 
     else:
         logger.info(f"Book {book_id} not in corpus, vectorizing on the fly...")
-
-        texts = [" ".join(get_clean_tokens(str(bid)) for bid in book_ids)]
+        
+        texts = [" ".join(get_clean_tokens(bid)) for bid in book_ids]
         vectorizer = TfidfVectorizer(max_features=5000)
         vectorizer.fit(texts)
 
@@ -99,7 +101,8 @@ def compute_similarity(book_id: int):
             results.append(BOOKS[book_ids[i]])
         if len(results) >= 5:
             break
+
+    if not results:
+        logger.warning(f"No similar books found for book {book_id}.")
     
     return results
-
-print(compute_similarity(35))
