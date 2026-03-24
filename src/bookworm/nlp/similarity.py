@@ -10,26 +10,26 @@ import logging
 logger = logging.getLogger(__name__)
 
 BOOKS = {
-    11:    "Alice's Adventures in Wonderland",
-    12:    "Through the Looking-Glass",
-    16:    "Peter Pan",
-    55:    "The Wonderful Wizard of Oz",
-    113:   "The Secret Garden",
-    120:   "Treasure Island",
-    236:   "The Jungle Book",
-    108:   "The Return of Sherlock Holmes",
-    834:   "The Memoirs of Sherlock Holmes",
-    863:   "The Mysterious Affair at Styles",
-    1661:  "The Adventures of Sherlock Holmes",
+    11: "Alice's Adventures in Wonderland",
+    12: "Through the Looking-Glass",
+    16: "Peter Pan",
+    55: "The Wonderful Wizard of Oz",
+    113: "The Secret Garden",
+    120: "Treasure Island",
+    236: "The Jungle Book",
+    108: "The Return of Sherlock Holmes",
+    834: "The Memoirs of Sherlock Holmes",
+    863: "The Mysterious Affair at Styles",
+    1661: "The Adventures of Sherlock Holmes",
     61262: "Poirot Investigates",
     69087: "The Murder of Roger Ackroyd",
     70114: "The Big Four",
-    35:    "The Time Machine",
-    36:    "The War of the Worlds",
-    84:    "Frankenstein",
-    159:   "The Island of Doctor Moreau",
-    164:   "Twenty Thousand Leagues under the Sea",
-    345:   "Dracula",
+    35: "The Time Machine",
+    36: "The War of the Worlds",
+    84: "Frankenstein",
+    159: "The Island of Doctor Moreau",
+    164: "Twenty Thousand Leagues under the Sea",
+    345: "Dracula",
     68283: "The Call of Cthulhu",
 }
 
@@ -55,12 +55,12 @@ def build_similarity_matrix():
     if _cache_exists(cache_key, sentinel_id):
         logger.info("Loading similarity matrix from cache...")
         return _load_cache(cache_key, sentinel_id)
-    
+
     logger.info("Building similarity matrix — downloading all 21 books...")
 
     texts = []
     book_ids = list(BOOKS.keys())
-    
+
     for book_id in book_ids:
         data = get_clean_tokens(str(book_id))
         text = " ".join(data)
@@ -74,10 +74,10 @@ def build_similarity_matrix():
         "matrix": similarity_matrix,
         "book_ids": book_ids,
     }
-    
+
     _save_cache(cache_key, sentinel_id, results)
     logger.info("Similarity matrix built and cached.")
-    
+
     return results
 
 
@@ -112,7 +112,7 @@ def compute_similarity(book_id: int):
 
     else:
         logger.info(f"Book {book_id} not in corpus, vectorizing on the fly...")
-        
+
         texts = [" ".join(get_clean_tokens(bid)) for bid in book_ids]
         vectorizer = TfidfVectorizer(max_features=5000)
         vectorizer.fit(texts)
@@ -133,5 +133,5 @@ def compute_similarity(book_id: int):
 
     if not results:
         logger.warning(f"No similar books found for book {book_id}.")
-    
+
     return results
