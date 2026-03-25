@@ -5,7 +5,7 @@ from src.bookworm.nlp.lexdiv import compute_lexdiv
 from src.bookworm.nlp.topics import compute_topics
 from src.bookworm.nlp.entities import compute_entities
 from src.bookworm.nlp.summarizer import compute_summarize
-from src.bookworm.nlp.similarity import compute_similar
+from src.bookworm.nlp.similarity import compute_similarity
 from src.bookworm.cache import cache_result
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ def compute_card(book_id: int) -> dict:
     topics = compute_topics(book_id)
     entities = compute_entities(book_id)
     summary = compute_summarize(book_id)
-    similar = compute_similar(book_id)
+    similar = compute_similarity(book_id)
 
     logger.info(f"Card computation complete for book {book_id}.")
 
