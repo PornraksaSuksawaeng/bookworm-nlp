@@ -62,7 +62,7 @@ def build_similarity_matrix():
     book_ids = list(BOOKS.keys())
 
     for book_id in book_ids:
-        data = get_clean_tokens(str(book_id))
+        data = get_clean_tokens(book_id)
         text = " ".join(data)
         texts.append(text)
 
