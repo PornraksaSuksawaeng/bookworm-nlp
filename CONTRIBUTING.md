@@ -66,8 +66,6 @@ Format: `<type>(<scope>): <short description>`
 | `ci` | GitHub Actions, Docker, deploy |
 | `refactor` | Code restructure, no behaviour change |
 
-**Scopes:** `lexdiv` · `topics` · `entities` · `summarizer` · `similarity` · `card` · `cache` · `fetcher` · `preprocessor` · `bookworm` · `api` · `frontend` · `docker` · `ci` · `readme`
-
 ```bash
 # Good 
 feat(fetcher): add Gutenberg API client with retry logic
