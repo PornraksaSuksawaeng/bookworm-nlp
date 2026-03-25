@@ -1,4 +1,6 @@
 import logging
+import re
+
 import spacy
 
 from src.bookworm.fetcher import fetch_book_text
@@ -14,6 +16,15 @@ except OSError:
         "SpaCy model 'en_core_web_sm' not found. Please run: python -m spacy download en_core_web_sm"
     )
     raise
+
+FALSE_POSITIVE = {
+    "gutenberg",
+    "project gutenberg",
+    "chapter",
+    "section",
+    "part",
+    "volume",
+}
 
 
 @cache_result("entities")
@@ -40,9 +51,23 @@ def compute_entities(book_id: int) -> dict:
         doc = nlp(chunk)
         for ent in doc.ents:
             # Normalize entity names by stripping whitespace and converting to title case
-            name = ent.text.strip().title()
+            name = ent.text.strip().replace("\n", " ").title()
+            name = " ".join(name.split())  # Collapse multiple spaces
             # Skip very short entities that are likely not meaningful
-            if len(name) < 2:
+            if len(name) < 3:
+                continue
+            # Skip names with more than 4 words, which are likely not character names
+            if len(name.split()) > 4:
+                continue
+            if re.search(r"[_\)\(—\"\\]", name):
+                continue
+            if name.endswith("'S"):
+                continue
+            # if name have \n
+            if "\n" in name:
+                continue
+            # Skip false positives
+            if name.lower() in FALSE_POSITIVE:
                 continue
             if any(char.isdigit() for char in name):
                 continue
