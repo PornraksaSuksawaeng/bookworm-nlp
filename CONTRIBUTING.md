@@ -12,7 +12,7 @@
 | **Léo** | `feat/lexdiv` · `feat/summarizer` · `feat/api` · `feat/frontend` |
 | **Mathis** | `feat/data-layer` · `feat/topics` · `feat/similarity` |
 
-> Anyone can open a `fix/` branch on any module. Leave a comment in the PR explaining why.
+> Anyone can open a `fix/`, `docs/`, or `chore/` branch on any module. Leave a comment in the PR explaining why.
 
 ---
 
@@ -32,27 +32,23 @@ ci/*        →  GitHub Actions, Docker, deploy
 ```
 main
 develop
-├── feat/data-layer          → Pornraksa + Mathis  (Day 2)
-├── feat/lexdiv              → Léo                 (Day 3)
-├── feat/topics              → Mathis              (Day 4)
-├── feat/entities            → Pornraksa           (Day 5)
-├── feat/summarizer          → Léo                 (Day 6)
-├── feat/similarity          → Mathis              (Day 7)
-├── feat/card                → Pornraksa           (Day 8)
-├── feat/api                 → Léo                 (Day 10)
-├── feat/frontend            → Léo                 (Day 10)
-├── feat/docker              → Pornraksa           (Day 10)
-├── feat/bonus-wordcloud     → Anyone              (Day 9)
-├── feat/bonus-lexdiv-adv    → Anyone              (Day 9)
-├── feat/bonus-export        → Anyone              (Day 9)
-└── fix/<description>        → Anyone              (as needed)
+├── feat/data-layer          → Pornraksa + Mathis  
+├── feat/lexdiv              → Léo                 
+├── feat/topics              → Mathis              
+├── feat/entities            → Pornraksa           
+├── feat/summarizer          → Léo                 
+├── feat/similarity          → Mathis              
+├── feat/card                → Pornraksa           
+├── feat/api                 → Léo                 
+├── feat/frontend            → Léo                 
+├── feat/docker              → Pornraksa           
+├── feat/bonus-wordcloud     → Anyone              (bonus)
+├── feat/bonus-lexdiv-adv    → Anyone              (bonus)
+├── feat/bonus-export        → Anyone              (bonus)
+├── fix/<description>        → Anyone              (as needed)
+├── docs/<description>       → Anyone              (as needed)
+└── chore/<description>      → Anyone              (as needed)
 ```
-
-**Rules:**
-- ✅ Always branch off `develop`
-- ✅ One branch = one task
-- ✅ Delete branch after PR is merged
-- ❌ Never push directly to `main` or `develop`
 
 ---
 
@@ -70,15 +66,14 @@ Format: `<type>(<scope>): <short description>`
 | `ci` | GitHub Actions, Docker, deploy |
 | `refactor` | Code restructure, no behaviour change |
 
-**Scopes:** `lexdiv` · `topics` · `entities` · `summarizer` · `similarity` · `card` · `cache` · `fetcher` · `api` · `frontend` · `docker` · `ci`
-
 ```bash
-# Good ✅
+# Good 
 feat(fetcher): add Gutenberg API client with retry logic
 fix(entities): handle spaCy max_length limit for large texts
 chore: configure pre-commit hooks with black and ruff
+docs(readme): update API routes and add caching section
 
-# Bad ❌
+# Bad 
 git commit -m "fix"
 git commit -m "WIP"
 git commit -m "updated stuff"
@@ -134,7 +129,7 @@ git branch -d feat/<your-task>
 
 ## Checklist
 - [ ] Code runs locally without errors
-- [ ] Tests pass (`pytest tests/`)
+- [ ] Tests pass (`poetry run pytest tests/ -m "not integration" -v`)
 - [ ] Black and Ruff pass (`black --check . && ruff check .`)
 - [ ] No print() left in production code
 - [ ] No large files committed
@@ -145,9 +140,9 @@ git branch -d feat/<your-task>
 ## Before Every Commit
 
 ```bash
-poetry run black .               # format
-poetry run ruff check . --fix    # lint
-poetry run pytest tests/ -v      # tests
+poetry run black .                              # format
+poetry run ruff check . --fix                   # lint
+poetry run pytest tests/ -m "not integration"  # unit tests only
 ```
 
 ---
@@ -162,6 +157,19 @@ git reset --soft HEAD~1
 git revert <commit-hash>
 git push
 
+# Open a PR from the command line
+gh pr create \
+  --base develop \
+  --title "feat(scope): description" \
+  --body "..." \
+  --reviewer <github-username>
+
+# List open PRs
+gh pr list
+
+# Check out someone else's PR locally
+gh pr checkout <pr-number>
+
 # Resolve conflicts
 git fetch origin
 git merge origin/develop
@@ -173,4 +181,4 @@ git push
 
 ---
 
-> *Last updated: March 17, 2025 · Alice in Wonderland — Epitech*
+> *Last updated: March 2026 · Alice in Wonderland — Epitech*
