@@ -99,7 +99,7 @@ Replace `11` with any valid Gutenberg book ID. The first call downloads and proc
 
 > **Note:** The first call to `--card` or `--similar` takes 30–60 seconds as all NLP modules run and results are cached. Every subsequent call is instant.
 
-### With Docker
+### With Docker (bonus)
 
 ```bash
 docker-compose up --build
@@ -123,7 +123,7 @@ docker-compose up --build
 
 ---
 
-## API Reference
+## API Reference (bonus)
 
 The FastAPI wrapper exposes all NLP modules over HTTP. Start it with:
 
@@ -133,34 +133,25 @@ poetry run uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 
 ### Books
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Health check (used by AWS ALB) |
-| `GET` | `/books/` | List all 21 curated books with IDs and titles |
-| `GET` | `/books/{id}` | Metadata for a book from Gutendex |
-| `GET` | `/books/{id}/text` | Raw text of a book |
+| Method | Endpoint | Description | Response |
+|---|---|---|---|
+| `GET` | `/health` | Health check | `{"status": "ok"}` |
+| `GET` | `/books/` | List all 21 curated books | `{"books": [{id, title}, ...]}` |
+| `GET` | `/books/{id}` | Metadata for a book | `{id, title, authors, bookshelves}` |
+| `GET` | `/books/{id}/text` | Raw text of a book | `{"text": "..."}` |
 
 ### Analysis
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/analysis/{id}/lexdiv` | Lexical diversity metrics |
-| `GET` | `/analysis/{id}/topics` | Topic modeling results |
-| `GET` | `/analysis/{id}/entities` | Named entities (characters + locations) |
-| `GET` | `/analysis/{id}/summarize` | 3-sentence book summary |
-| `GET` | `/analysis/{id}/similarity` | 5 most similar books |
-| `GET` | `/analysis/{id}/card` | Full book card (aggregates all above) |
+| Method | Endpoint | Description | Response |
+|---|---|---|---|
+| `GET` | `/analysis/{id}/lexdiv` | Lexical diversity metrics | `{tok, typ, hap, ttr, mwl, mwf}` |
+| `GET` | `/analysis/{id}/topics` | Topic modeling results | `{1: [...], 2: [...], ...}` |
+| `GET` | `/analysis/{id}/entities` | Named entities | `{characters: [...], locations: [...]}` |
+| `GET` | `/analysis/{id}/summarize` | 3-sentence book summary | `{"summary": "..."}` |
+| `GET` | `/analysis/{id}/similarity` | 5 most similar books | `["title1", "title2", ...]` |
+| `GET` | `/analysis/{id}/card` | Full book card | `{info, lexdiv, topics, entities, summary, similar}` |
 
 > All endpoints accept any valid Gutenberg book ID. Interactive Swagger docs available at `http://localhost:8000/docs`.
-
-### Environment variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `BOOKWORM_DATA_DIR` | `data` | Path to data directory (books + cache) |
-| `BOOKWORM_CORS_ALLOW_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated list of allowed CORS origins |
-| `BOOKWORM_CORS_ALLOW_CREDENTIALS` | `false` | Allow credentials in CORS requests |
-| `BOOKWORM_ALLOWED_HOSTS` | _(none)_ | Comma-separated list of trusted hosts |
 
 ---
 
@@ -211,22 +202,18 @@ bookworm/
 │   ├── summarizer_pipeline.png
 │   └── similarity_pipeline.png
 │
-├── api/                         # FastAPI REST wrapper
-│   ├── main.py                  # App entry point, CORS, security headers, routers
+├── api/                         # Bonus: FastAPI REST wrapper
+│   ├── main.py                  # App entry point, CORS, routers
 │   ├── utils.py                 # Shared error handling helper
 │   └── routers/
 │       ├── books.py             # GET /books/, GET /books/{id}, GET /books/{id}/text
 │       └── analysis.py          # All /analysis/{id}/* endpoints
 │
-├── frontend/                    # React frontend (feat/frontend)
+├── frontend/                    # Bonus: React frontend
 │
-├── docker/
-│   ├── Dockerfile               # API container (python:3.11-slim)
-│   └── docker-compose.yml       # Local dev orchestration
-│
-└── .github/
-    └── workflows/
-        └── ci.yml               # GitHub Actions: lint + test + deploy
+└── docker/                      # Bonus: Docker + docker-compose
+    ├── Dockerfile
+    └── docker-compose.yml
 ```
 
 ---
@@ -247,7 +234,7 @@ Bookworm uses a two-level disk cache via joblib:
 | `data/cache/card_{id}.joblib` | Full book card |
 | `data/cache/similarity_matrix_0.joblib` | 21×21 cosine similarity matrix |
 
-All cache files are gitignored. In Docker, the `data/` directory is mounted as a volume so cache persists between container restarts.
+All cache files are gitignored. The `data/` directory is mounted as a volume in Docker so cache persists between container restarts.
 
 ---
 
@@ -322,52 +309,11 @@ poetry run pre-commit install
 
 ---
 
-## Deployment
-
-### Local (Docker Compose)
-
-```bash
-docker-compose up --build
-```
-
-| Service | URL |
-|---|---|
-| FastAPI (API) | http://localhost:8000 |
-| Swagger docs | http://localhost:8000/docs |
-| Frontend | http://localhost:5173 |
-
-### Production (AWS)
-
-The `main` branch auto-deploys via GitHub Actions:
-
-1. Runs lint + unit tests on every push
-2. Builds Docker image and pushes to **Amazon ECR** on merge to `main`
-3. Updates **ECS Fargate** service with the new image
-4. Frontend built and deployed to **S3 + CloudFront**
-
-**AWS services used:**
-
-| Service | Role |
-|---|---|
-| ECS Fargate | Serverless container running the FastAPI API |
-| Amazon ECR | Docker image registry |
-| ALB | Load balancer + HTTPS termination |
-| S3 + CloudFront | Frontend static file hosting + CDN |
-| Route53 + ACM | DNS + SSL certificate |
-| Secrets Manager | Environment variables and secrets |
-| CloudWatch | Container logs (captures all `logger.info()` calls) |
-
-### Alternative (Railway / Render)
-
-For a fast demo deployment connect the repo to [Railway](https://railway.app) or [Render](https://render.com) — both support Docker and auto-deploy on `git push`.
-
----
-
 ## Team
 
 | Name | Role |
 |---|---|
-| **Pornraksa** | Data layer · NER · Book card · Docker · CI/CD |
+| **Pornraksa** | Data layer · NER · Book card · Frontend (bonus) |
 | **Léo** | Lexical diversity · Summarization · API · Frontend |
 | **Mathis** | Data layer · Topic modeling · Similarity |
 
