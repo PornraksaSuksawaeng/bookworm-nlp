@@ -8,7 +8,7 @@
 
 | Person | Branches |
 |---|---|
-| **Pornraksa** | `feat/data-layer` · `feat/entities` · `feat/card` · `feat/docker` |
+| **Pornraksa** | `feat/data-layer` · `feat/entities` · `feat/card` · `feat/frontend` (bonus) |
 | **Léo** | `feat/lexdiv` · `feat/summarizer` · `feat/api` · `feat/frontend` |
 | **Mathis** | `feat/data-layer` · `feat/topics` · `feat/similarity` |
 
@@ -25,30 +25,35 @@ feat/*      →  one branch per task, always branch off develop
 fix/*       →  bug fixes, branch off develop
 docs/*      →  documentation only
 chore/*     →  config, tooling, dependencies
-ci/*        →  GitHub Actions, Docker, deploy
 ```
 
 **Full branch list:**
 ```
 main
 develop
-├── feat/data-layer          → Pornraksa + Mathis  
-├── feat/lexdiv              → Léo                 
-├── feat/topics              → Mathis              
-├── feat/entities            → Pornraksa           
-├── feat/summarizer          → Léo                 
-├── feat/similarity          → Mathis              
-├── feat/card                → Pornraksa           
-├── feat/api                 → Léo                 
-├── feat/frontend            → Léo                 
-├── feat/docker              → Pornraksa           
-├── feat/bonus-wordcloud     → Anyone              (bonus)
-├── feat/bonus-lexdiv-adv    → Anyone              (bonus)
-├── feat/bonus-export        → Anyone              (bonus)
-├── fix/<description>        → Anyone              (as needed)
-├── docs/<description>       → Anyone              (as needed)
-└── chore/<description>      → Anyone              (as needed)
+├── feat/data-layer          → Pornraksa + Mathis
+├── feat/lexdiv              → Léo
+├── feat/topics              → Mathis
+├── feat/entities            → Pornraksa
+├── feat/summarizer          → Léo
+├── feat/similarity          → Mathis
+├── feat/card                → Pornraksa
+├── feat/api                 → Léo                  (bonus)
+├── feat/frontend            → Léo + Pornraksa      (bonus)
+├── feat/docker              → bonus
+├── feat/bonus-wordcloud     → Anyone               (bonus)
+├── feat/bonus-lexdiv-adv    → Anyone               (bonus)
+├── feat/bonus-export        → Anyone               (bonus)
+├── fix/<description>        → Anyone               (as needed)
+├── docs/<description>       → Anyone               (as needed)
+└── chore/<description>      → Anyone               (as needed)
 ```
+
+**Rules:**
+- ✅ Always branch off `develop`
+- ✅ One branch = one task
+- ✅ Delete branch after PR is merged
+- ❌ Never push directly to `main` or `develop`
 
 ---
 
@@ -66,14 +71,16 @@ Format: `<type>(<scope>): <short description>`
 | `ci` | GitHub Actions, Docker, deploy |
 | `refactor` | Code restructure, no behaviour change |
 
+**Scopes:** `lexdiv` · `topics` · `entities` · `summarizer` · `similarity` · `card` · `cache` · `fetcher` · `preprocessor` · `bookworm` · `api` · `frontend` · `docker` · `readme`
+
 ```bash
-# Good 
+# Good
 feat(fetcher): add Gutenberg API client with retry logic
 fix(entities): handle spaCy max_length limit for large texts
 chore: configure pre-commit hooks with black and ruff
 docs(readme): update API routes and add caching section
 
-# Bad 
+# Bad
 git commit -m "fix"
 git commit -m "WIP"
 git commit -m "updated stuff"
@@ -140,9 +147,9 @@ git branch -d feat/<your-task>
 ## Before Every Commit
 
 ```bash
-poetry run black .                              # format
-poetry run ruff check . --fix                   # lint
-poetry run pytest tests/ -m "not integration"  # unit tests only
+poetry run black .                             # format
+poetry run ruff check . --fix                  # lint
+poetry run pytest tests/ -m "not integration" # unit tests only
 ```
 
 ---
