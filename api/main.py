@@ -13,9 +13,7 @@ app = FastAPI(
 # NOTE: In production, restrict origins to the actual frontend domain.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "*"
-    ],  # https://url.com - replace with actual frontend URL in production
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
